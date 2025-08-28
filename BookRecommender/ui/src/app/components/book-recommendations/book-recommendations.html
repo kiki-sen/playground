@@ -1,0 +1,98 @@
+<div class="recommendations-container">
+  <h2>Book Recommendations</h2>
+  <p class="subtitle">Discover your next great read based on your reading history!</p>
+
+  <!-- Preferences Form -->
+  <div class="preferences-form">
+    <div class="form-group">
+      <label for="maxRecommendations">Number of recommendations:</label>
+      <select id="maxRecommendations" [(ngModel)]="maxRecommendations" class="form-select">
+        <option value="3">3</option>
+        <option value="5">5</option>
+        <option value="10">10</option>
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label for="additionalPreferences">Additional preferences (optional):</label>
+      <textarea 
+        id="additionalPreferences" 
+        [(ngModel)]="additionalPreferences" 
+        placeholder="e.g., I'm in the mood for something light and funny, or I want to explore science fiction..."
+        class="form-textarea"
+        rows="3">
+      </textarea>
+    </div>
+    
+    <button 
+      class="btn btn-primary" 
+      (click)="onGetRecommendations()"
+      [disabled]="isLoading">
+      <span *ngIf="isLoading" class="loading-spinner"></span>
+      {{ isLoading ? 'Getting Recommendations...' : 'Get New Recommendations' }}
+    </button>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading && !recommendations.length" class="loading-container">
+    <div class="loading-spinner"></div>
+    <p>Finding perfect book recommendations for you...</p>
+  </div>
+
+  <!-- Recommendations List -->
+  <div *ngIf="!isLoading && recommendations.length > 0" class="recommendations-list">
+    <div class="recommendations-header">
+      <h3>Your Personalized Recommendations</h3>
+      <p class="meta-info">
+        Generated on {{ generatedAt | date:'medium' }} • Request ID: {{ lastRequestId }}
+      </p>
+    </div>
+
+    <div class="recommendation-grid">
+      <div *ngFor="let recommendation of recommendations" class="recommendation-card">
+        <div class="book-info">
+          <h4 class="book-title">{{ recommendation.title }}</h4>
+          <p class="book-author">by {{ recommendation.author }}</p>
+          <p class="book-genre" *ngIf="recommendation.genre">
+            <span class="genre-tag">{{ recommendation.genre }}</span>
+          </p>
+          <p class="book-year" *ngIf="recommendation.publicationYear">
+            Published: {{ recommendation.publicationYear }}
+          </p>
+        </div>
+
+        <div class="book-description" *ngIf="recommendation.description">
+          <p>{{ recommendation.description }}</p>
+        </div>
+
+        <div class="recommendation-reason">
+          <h5>Why we recommend this:</h5>
+          <p>{{ recommendation.recommendationReason }}</p>
+        </div>
+
+        <div class="book-actions">
+          <button 
+            class="btn btn-success"
+            (click)="addToLibrary(recommendation)"
+            [disabled]="!recommendation.isInDatabase">
+            {{ recommendation.isInDatabase ? 'Add to My Library' : 'Not in Database' }}
+          </button>
+          <span *ngIf="!recommendation.isInDatabase" class="not-in-db-note">
+            This book needs to be added to the database first
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!isLoading && !recommendations.length && !errorMessage" class="empty-state">
+    <h3>No recommendations available</h3>
+    <p>Make sure you have some books marked as "Read" or "Currently Reading" in your library.</p>
+  </div>
+</div>

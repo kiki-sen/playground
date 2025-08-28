@@ -1,0 +1,22 @@
+<nav class="navbar">
+  <div class="nav-container">
+    <a routerLink="/" class="nav-brand">BookRecommender</a>
+    
+    <div class="nav-links">
+      <ng-container *ngIf="authState.isLoggedIn; else notLoggedIn">
+        <a routerLink="/dashboard" class="nav-link">Dashboard</a>
+        <a routerLink="/browse-books" class="nav-link">Browse Books</a>
+        <a routerLink="/my-books" class="nav-link">My Books</a>
+        <a routerLink="/recommendations" class="nav-link">Recommendations</a>
+        <a routerLink="/add-book" class="nav-link">Add Book</a>
+        <span class="user-info">{{ authState.user?.email }}</span>
+        <button class="logout-btn" (click)="logout()">Logout</button>
+      </ng-container>
+      
+      <ng-template #notLoggedIn>
+        <a routerLink="/login" class="nav-link">Login</a>
+        <a routerLink="/register" class="nav-link">Register</a>
+      </ng-template>
+    </div>
+  </div>
+</nav>
